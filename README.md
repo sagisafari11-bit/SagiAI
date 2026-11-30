@@ -1,103 +1,86 @@
-# SagiAI 
+# 💗 SagiAI — Exploring Relationship Patterns with AI
 
-SagiAI is a machine learning application that analyses behavioural patterns in real-life relationship situations and predicts whether a person is likely to break a period of no contact.
+I've always been interested in understanding why people behave the way they do in relationships, why certain patterns keep repeating, and how our experiences influence the way we think and respond to others.
 
-The model is trained on a structured dataset based on real-life relationship scenarios. By analysing multiple behavioural and situational features, SagiAI identifies patterns associated with different outcomes and uses these patterns to generate a prediction for a new situation.
+At some point, I thought it would be interesting to combine this curiosity with my interest in machine learning and see whether I could build something out of it. That's how SagiAI came about.
 
-This project demonstrates the application of supervised machine learning to behavioural data, from data preparation and model training to prediction and integration into a web application.
+SagiAI is an experimental web application that combines a large language model with a decision tree to analyse relationship experiences, explore psychological patterns and generate predictions based on behavioural information. The interesting part is that it was inspired by real experiences, both my own and those of my friends.
 
 ## How It Works
 
-SagiAI follows an end-to-end machine learning workflow:
+The idea was to let users describe their experiences in their own words rather than asking them to fill out a long questionnaire.
 
-Real-Life Relationship Scenarios  
-↓  
-Structured Dataset  
-↓  
-Feature Selection  
-↓  
-Data Preparation  
-↓  
-Model Training  
-↓  
-Decision Tree Classifier  
-↓  
-Behavioural Pattern Analysis  
-↓  
-New User Input  
-↓  
-Prediction
+The application then processes the story in two different ways.
 
-## Machine Learning Process
+### Psychological Analysis
 
-### 1. Dataset
+I based this part of the application on Jeffrey Young's Schema Therapy framework, which identifies 18 early maladaptive schemas.
 
-SagiAI uses a structured dataset containing real-life relationship scenarios.
+Using Llama 3.2, the application analyses the user's story and looks for evidence that may relate to each schema.
 
-Each scenario is represented using multiple behavioural and situational features. The dataset provides examples that allow the machine learning model to learn patterns associated with whether someone breaks no contact.
+For each schema, the application provides:
 
-### 2. Feature Selection
+- An evidence score between 0 and 3.
+- Relevant information from the user's story.
+- An explanation of how it might relate to the schema.
+- Possible interpretations of the behaviour.
 
-The relevant behavioural features are selected from each scenario and organised into a structured format that can be processed by the machine learning model.
+Rather than simply generating a response, I wanted the application to explain the reasoning behind its analysis.
 
-Multiple features are considered together rather than relying on a single behavioural characteristic.
+### Feature Extraction and Follow-up Questions
 
-### 3. Model Training
+Since a decision tree requires structured numerical inputs, I used Llama to extract nine behavioural features from the user's story, including communication frequency, response times, previous breakups and periods of no contact.
 
-SagiAI uses a Decision Tree Classifier implemented with Scikit-learn.
+If the story does not provide enough information, the application automatically asks follow-up questions based on the missing features.
 
-The model is trained on the relationship dataset and learns relationships between the input features and the target outcome.
+The user's answers are then interpreted and converted into numerical values for the prediction model.
 
-A Decision Tree was selected because it can identify patterns between multiple features and produce an interpretable classification process.
+### Decision Tree Prediction
 
-### 4. Prediction
+I implemented a decision tree classifier using Scikit-learn to explore whether behavioural information could be used to predict future contact following a period of separation.
 
-After the model has been trained, new behavioural and situational information can be provided to SagiAI.
+The model is trained on relationship cases using nine input features. It returns a predicted outcome alongside the estimated probability of future contact.
 
-The application processes the input and passes it through the trained machine learning model to generate a prediction of whether the person is likely to break no contact.
+I wanted to explore how a large language model could handle unstructured human experiences while a separate machine learning model performed the numerical prediction.
 
-The prediction represents patterns learned from the available training data and is not a guaranteed prediction of future human behaviour.
+## Application Architecture
 
-## Machine Learning Workflow
+| Component     | Purpose                                                            |
+| ------------- | ------------------------------------------------------------------ |
+| Llama 3.2     | Psychological analysis and feature extraction                      |
+| Ollama        | Running the language model locally                                 |
+| Decision Tree | Classification and probability estimation                          |
+| Flask         | Connecting the language model, prediction model and user interface |
+| Pandas        | Processing and structuring data                                    |
 
-1. Load the relationship dataset
-2. Identify the relevant behavioural features
-3. Prepare the data for machine learning
-4. Define the target outcome
-5. Train the Decision Tree classification model
-6. Receive new user inputs
-7. Process the inputs into the required format
-8. Pass the inputs through the trained model
-9. Generate the prediction
-10. Display the prediction through the web application
+## Running the Application
 
-## Technologies Used
+The application runs locally using Ollama and Llama 3.2. No external AI API or API key is required.
 
-- Python
-- Pandas
-- Scikit-learn
-- Decision Tree Classifier
-- Flask
-- HTML/CSS
-- Ollama
-- Llama 3.2
-- Git
-- GitHub
- ## Local AI Setup
+Install the Python dependencies:
 
-SagiAI uses Ollama and Llama 3.2 for local AI-powered behavioural analysis.
+`pip install flask requests pandas scikit-learn`
 
-The AI features require Ollama and the Llama 3.2 model to be installed and running locally. After cloning the repository, users must install [Ollama](https://ollama.com/), download the model using `ollama pull llama3.2`, and run the application on their own computer.
+Install Ollama and download the model:
 
-**Note:** The application is not hosted online. The AI features cannot be used directly from GitHub; users must run the application locally.
+`ollama pull llama3.2`
 
- ## Project Structure
-SagiAI/
-│
-├── app.py
-├── prediction.py
-├── schema_local.py
-├── relationship_cases.csv
-├── index.html
-├── README.md
+With Ollama running, start the application:
 
+`python app.py`
+
+Open `http://127.0.0.1:5000` in your browser.
+
+Processing time depends on the available hardware, particularly when running the language model entirely on a CPU.
+
+## About the Project
+
+SagiAI was a personal experiment in combining psychology, natural language processing and traditional machine learning.
+
+The focus of this project was building the connection between these different components rather than developing a clinically validated psychological assessment or a reliable predictor of human behaviour.
+
+The results are experimental and should be interpreted accordingly.
+
+The psychological framework is based on:
+
+Young, J.E., Klosko, J.S. and Weishaar, M.E. (2003). *Schema Therapy: A Practitioner's Guide*. Guilford Press.

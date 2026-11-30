@@ -10,7 +10,7 @@ SagiAI is an experimental web application that combines a large language model w
 To demonstrate how SagiAI works, I created a fictional relationship scenario containing both behavioural information and recurring emotional patterns.
 
 <p align="center">
-  <img src="interface.png" width="90%">
+  <img src="prediction.png" width="80%">
 </p>
 
 ### Example Input
@@ -43,8 +43,9 @@ Alongside the psychological analysis, the application extracts behavioural infor
 For this particular example, the model returned an estimated probability of future contact of 25%.
 
 <p align="center">
-  <img src="prediction.png" width="80%">
+  <img src="interface.png" width="90%">
 </p>
+
 ## How It Works
 
 The idea was to let users describe their experiences in their own words rather than asking them to fill out a long questionnaire.

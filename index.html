@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 
@@ -688,6 +687,14 @@ function showQuestions(questions) {
         }
 
 
+        if (question.type !== "number" && question.type !== "choice") {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.id = "answer_" + question.feature;
+            input.placeholder = "Enter your answer";
+            card.appendChild(input);
+        }
+
         container.appendChild(card);
 
     });
@@ -731,7 +738,7 @@ async function submitAnswers() {
 
         const input =
             card.querySelector(
-                "input[type='number']"
+                "input[type='number'], input[type='text']"
             );
 
 
@@ -865,6 +872,8 @@ async function submitAnswers() {
 // SHOW RESULTS
 
 function showResults(data) {
+
+    document.getElementById("questions").innerHTML = "";
 
     const container =
         document.getElementById("results");
@@ -1029,21 +1038,7 @@ function showResults(data) {
             document.createElement("p");
 
 
-        const value =
-            data.prediction.prediction;
-
-
-        if (value === 1 || value === "1") {
-
-            predictionText.innerText =
-                "The model predicts that contact is more likely.";
-
-        } else {
-
-            predictionText.innerText =
-                "The model predicts that contact is less likely.";
-
-        }
+        predictionText.innerText = data.prediction.result;
 
 
         prediction.appendChild(
@@ -1208,4 +1203,3 @@ function escapeHTML(text) {
 </body>
 
 </html>
-```

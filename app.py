@@ -12,59 +12,156 @@ app = Flask(__name__)
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL = "llama3.2"
+# Based on Young, Klosko and Weishaar (2003)
+# Schema Therapy: A Practitioner's Guide
 
+patterns = [
 
-PATTERNS = [
+    # Disconnection and Rejection
+
     {
-        "name": "Abandonment Sensitivity",
+        "name": "Abandonment / Instability",
         "description": (
-            "Fear, distress, or strong concern about losing a partner, "
-            "being left, being rejected, or the relationship ending."
+            "The expectation that significant others will leave, "
+            "become unavailable, or fail to provide consistent "
+            "emotional support and stability."
         )
     },
     {
-        "name": "Emotional Avoidance",
+        "name": "Mistrust / Abuse",
         "description": (
-            "Withdrawing, becoming silent, disappearing, avoiding difficult "
-            "conversations, or pulling away emotionally during conflict."
+            "The expectation that others will intentionally hurt, "
+            "deceive, manipulate, humiliate or exploit oneself."
         )
     },
     {
-        "name": "Emotional Inconsistency",
+        "name": "Emotional Deprivation",
         "description": (
-            "Alternating between closeness and distance, affection and "
-            "coldness, or otherwise inconsistent emotional behaviour."
+            "The belief that one's emotional needs for affection, "
+            "understanding, empathy or protection will not be met."
         )
     },
     {
-        "name": "Reassurance Seeking",
+        "name": "Defectiveness / Shame",
         "description": (
-            "Repeatedly seeking confirmation, reassurance, validation, "
-            "or certainty about a partner's feelings or commitment."
+            "The belief that one is fundamentally flawed, inferior "
+            "or unworthy of love and acceptance."
         )
     },
     {
-        "name": "Relationship Instability",
+        "name": "Social Isolation / Alienation",
         "description": (
-            "Repeated breakups, reconciliations, on-and-off relationships, "
-            "or repeated cycles of separation and reunion."
+            "A persistent sense of being different from others "
+            "and not belonging to a group or community."
+        )
+    },
+
+    # Impaired Autonomy and Performance
+
+    {
+        "name": "Dependence / Incompetence",
+        "description": (
+            "The belief that one cannot manage everyday responsibilities "
+            "or make decisions independently without substantial help."
         )
     },
     {
-        "name": "Social Media Preoccupation",
+        "name": "Vulnerability to Harm or Illness",
         "description": (
-            "Repeatedly checking, monitoring, watching stories, viewing "
-            "profiles, or focusing heavily on a partner's social-media activity."
+            "An excessive fear of an impending catastrophe and "
+            "the belief that one cannot prevent or cope with it."
+        )
+    },
+    {
+        "name": "Enmeshment / Undeveloped Self",
+        "description": (
+            "Excessive emotional involvement with significant others "
+            "at the expense of personal identity and independence."
+        )
+    },
+    {
+        "name": "Failure",
+        "description": (
+            "The belief that one has failed, will inevitably fail, "
+            "or is less capable than others in areas of achievement."
+        )
+    },
+
+    # Impaired Limits
+
+    {
+        "name": "Entitlement / Grandiosity",
+        "description": (
+            "The belief that one deserves special treatment "
+            "or privileges regardless of the needs and rights of others."
+        )
+    },
+    {
+        "name": "Insufficient Self-Control / Self-Discipline",
+        "description": (
+            "Persistent difficulty regulating impulses, tolerating "
+            "frustration or maintaining effort towards long-term goals."
+        )
+    },
+
+    # Other-Directedness
+
+    {
+        "name": "Subjugation",
+        "description": (
+            "Suppressing personal needs, feelings or preferences "
+            "to avoid conflict, rejection or retaliation from others."
+        )
+    },
+    {
+        "name": "Self-Sacrifice",
+        "description": (
+            "Repeatedly prioritising the needs of others at the "
+            "expense of one's own emotional or personal needs."
+        )
+    },
+    {
+        "name": "Approval-Seeking / Recognition-Seeking",
+        "description": (
+            "An excessive reliance on external approval, recognition "
+            "or attention to establish one's sense of self-worth."
+        )
+    },
+
+    # Overvigilance and Inhibition
+
+    {
+        "name": "Negativity / Pessimism",
+        "description": (
+            "A persistent focus on negative outcomes while "
+            "minimising positive experiences and possibilities."
+        )
+    },
+    {
+        "name": "Emotional Inhibition",
+        "description": (
+            "Restricting emotional expression or spontaneous behaviour "
+            "to avoid criticism, shame or loss of control."
+        )
+    },
+    {
+        "name": "Unrelenting Standards / Hypercriticalness",
+        "description": (
+            "The belief that one must meet excessively high standards, "
+            "often accompanied by perfectionism and self-criticism."
+        )
+    },
+    {
+        "name": "Punitiveness",
+        "description": (
+            "The belief that mistakes deserve harsh punishment, "
+            "with difficulty accepting imperfections or forgiving "
+            "oneself and others."
         )
     }
 ]
 
-
-# =========================================================
-# FEATURES REQUIRED BY THE SKLEARN MODEL
-# =========================================================
-
-REQUIRED_FEATURES = [
+required_features = [
     "communication_frequency",
     "usual_response_time_hours",
     "conflict_withdrawal",
@@ -76,42 +173,35 @@ REQUIRED_FEATURES = [
     "days_without_contact"
 ]
 
-
-# =========================================================
-# QUESTIONS FOR INFORMATION NOT PROVIDED IN THE STORY
-# =========================================================
-
-FEATURE_QUESTIONS = {
+feature_questions = {
 
     "communication_frequency":
-        "How often did you usually communicate with each other?",
+        "How often did you usually talk to each other?",
 
     "usual_response_time_hours":
-        "When they were available, how quickly did they usually reply?",
+        "How long did they normally take to respond to your messages?",
 
     "conflict_withdrawal":
-        "During arguments or conflict, how did they usually respond?",
+        "How did they usually react when you had an argument?",
 
     "previous_return":
-        "After previous periods of separation, did they ever come back or reconnect?",
+        "Have they ever reached out again after a breakup or a period of no contact?",
 
     "initiates_contact":
-        "After periods of no contact, who usually reached out first — you or them?",
+        "After a period of no contact, who usually reached out first?",
 
     "social_media_monitoring":
-        "After the breakup or during no contact, did they continue checking or viewing your social media?",
+        "Did they continue watching your stories or checking your social media after you stopped talking?",
 
     "relationship_length_months":
-        "Approximately how long were you together?",
+        "How long were you together?",
 
     "previous_breakups":
         "How many times had you broken up before the most recent breakup?",
 
     "days_without_contact":
-        "Approximately how many days have you gone without contact since the most recent interaction?"
+        "How many days has it been since you last spoke?"
 }
-
-
 
 def normalise(text):
 
@@ -148,106 +238,49 @@ def clean_json(content):
 
 def ask_ollama(story):
 
-    pattern_text = "\n".join(
-        f"{i + 1}. {p['name']}: {p['description']}"
-        for i, p in enumerate(PATTERNS)
-    )
-
     system_prompt = f"""
-You are SagiAI, a behavioural-pattern analysis assistant.
+Analyse the user's story based on Jeffrey Young's theory
+of early maladaptive schemas.
 
-Analyse the MEANING and CONTEXT of the user's relationship story.
+The schemas and their definitions are given below:
 
-DO NOT depend on exact keywords.
+{patterns}
 
-Understand behaviour even when the user describes it using
-completely different wording.
+Look at the context of the story rather than searching
+for specific words. Pay attention to the user's comments, thoughts,
+feelings and recurring experiences.
 
-For example:
+Give each schema a score between 0 and 3 based on how
+much evidence there is in the story:
 
-"The second there was an argument, he would vanish for four days."
+0 = No evidence
+1 = Limited evidence
+2 = Moderate evidence
+3 = Strong or repeated evidence
 
-may indicate Emotional Avoidance.
+For each schema, explain what part of the story supports
+your score and how it might relate to the schema.
 
-"I was constantly terrified that eventually he would leave."
+Distinguish between what actually happened and what
+you think it might mean.
 
-may indicate Abandonment Sensitivity.
+Do not make assumptions about someone's intentions,
+childhood or psychological condition. If there is not
+enough information, say so.
 
-The user does NOT need to use the names of the patterns.
+The scores show the evidence in the story,
+not the likelihood of someone having a particular schema.
 
-The patterns you should examine are:
-
-{pattern_text}
-
-IMPORTANT:
-
-Do not diagnose anyone.
-
-Do not state psychological conditions as facts.
-
-Use cautious language such as:
-
-"may be consistent with..."
-"could suggest..."
-"may indicate..."
-
-For EVERY pattern return:
-
-- name
-- score
-- probability
-- evidence
-- explanation
-- possible_interpretations
-
-SCORING:
-
-0 = no meaningful evidence
-1 = weak or isolated evidence
-2 = noticeable evidence
-3 = strong or repeated evidence
-
-PROBABILITY:
-
-Return a number from 0 to 100.
-
-This is NOT a medical or psychological probability.
-
-It represents how strongly the story supports the behavioural pattern.
-
-Suggested relationship:
-
-score 0 -> approximately 0-10
-score 1 -> approximately 25-45
-score 2 -> approximately 50-75
-score 3 -> approximately 75-100
-
-IMPORTANT:
-
-Evidence must come from the story.
-
-Do NOT invent events.
-
-If there is no evidence for a pattern:
-
-score = 0
-probability = 0
-evidence = "No clear evidence in the story."
-explanation = "There is not enough information to identify this pattern."
-possible_interpretations = []
-
-Return ONLY valid JSON.
-
-Use exactly this structure:
+Include all 18 schemas and return the results in JSON
+using the following format:
 
 {{
     "patterns": [
         {{
-            "name": "Pattern name",
+            "name": "Schema name",
             "score": 0,
-            "probability": 0,
-            "evidence": "Evidence from the story.",
-            "explanation": "Explanation.",
+            "evidence": "",
+            "explanation": "",
             "possible_interpretations": []
         }}
     ],
@@ -256,7 +289,7 @@ Use exactly this structure:
 """
 
     user_prompt = f"""
-Analyse this relationship story:
+Here is the user's story:
 
 {story}
 """
@@ -278,7 +311,7 @@ Analyse this relationship story:
             "stream": False,
             "format": "json",
             "options": {
-                "temperature": 0.1
+                "temperature": 0
             }
         },
         timeout=180
@@ -288,133 +321,58 @@ Analyse this relationship story:
 
     data = response.json()
 
-    return clean_json(
-        data["message"]["content"]
-    )
-
+    return clean_json(data["message"]["content"])
 
 def extract_features(story):
 
     prompt = f"""
-You are SagiAI's information extraction system.
+Read the relationship story and extract the information
+needed for the prediction model.
 
-Read the relationship story and understand its meaning.
+Try to understand what the user means rather than looking
+for specific words or phrases. Only use information supported
+by the story. If something is unclear or has not been mentioned,
+return null.
 
-DO NOT use keyword matching.
+The features are defined as follows:
 
-DO NOT rely on exact phrases.
+communication_frequency:
+1 if they communicated frequently, 0 if they rarely communicated.
 
-Infer information only when the story clearly provides it.
+usual_response_time_hours:
+How long the other person usually took to respond, in hours.
 
-Do NOT guess.
+conflict_withdrawal:
+1 if the other person used to avoid communication
+during arguments, 0 if they usually discussed the problem.
 
-If information is unavailable, return null.
+previous_return:
+1 if the other person previously reached out after a breakup
+or a period of no contact, 0 if they did not.
 
-Extract these nine features:
+initiates_contact:
+1 if the other person usually reached out first after periods
+of no contact, 0 if the user usually reached out first.
 
-1. communication_frequency
+social_media_monitoring:
+1 if the other person continued checking the user's social
+media, 0 if the story indicates that they did not.
 
-1 = frequent communication
-0 = infrequent communication
-null = unknown
+relationship_length_months:
+How many months the relationship lasted.
 
+previous_breakups:
+The number of breakups before the most recent one.
+Do not include the current breakup.
 
-2. usual_response_time_hours
+days_without_contact:
+The number of days since they last talked.
 
-Approximate usual response time in hours.
+Make sure you distinguish between the user's actions and
+the other person's actions. Convert any durations into
+the units specified above.
 
-"within two hours" = 2
-"almost immediately" = 1
-null = unknown
-
-
-3. conflict_withdrawal
-
-1 = they withdraw, disappear, become silent,
-stop responding, avoid conflict, or pull away
-
-0 = they generally communicate during conflict
-
-null = unknown
-
-
-4. previous_return
-
-1 = they returned or reconnected after separation
-
-0 = the story clearly indicates they did not return
-
-null = unknown
-
-
-5. initiates_contact
-
-1 = the other person usually initiates contact after separation/no contact
-
-0 = the user usually initiates contact
-
-null = unknown
-
-
-6. social_media_monitoring
-
-1 = the other person monitors/checks the user's social media
-
-0 = no indication
-
-null = unknown
-
-
-7. relationship_length_months
-
-Convert years/months into months.
-
-"one year" = 12
-"two years" = 24
-"18 months" = 18
-
-null = unknown
-
-
-8. previous_breakups
-
-Number of breakups BEFORE the latest/current breakup.
-
-Example:
-
-"We broke up twice before the final breakup."
-
-previous_breakups = 2
-
-null = unknown
-
-
-9. days_without_contact
-
-Number of days without contact in the latest relevant period.
-
-Example:
-
-"We haven't spoken for six weeks."
-
-days_without_contact = approximately 42
-
-null = unknown
-
-
-IMPORTANT:
-
-Do not confuse the user's actions with the other person's actions.
-
-For example:
-
-"I contacted him after the breakup."
-
-does NOT mean the other person initiated contact.
-
-Return ONLY valid JSON.
-
-Use exactly this structure:
+Return the results as JSON in the following format:
 
 {{
     "communication_frequency": null,
@@ -428,7 +386,7 @@ Use exactly this structure:
     "days_without_contact": null
 }}
 
-STORY:
+Here is the user's story:
 
 {story}
 """
@@ -459,23 +417,15 @@ STORY:
     return clean_json(
         data["message"]["content"]
     )
-
-
-
 def get_missing_features(features):
 
     missing = []
 
-    for feature in REQUIRED_FEATURES:
-
-        # 0 is a valid answer.
-        # Only None/missing means we need to ask.
+    for feature in required_features:
         if features.get(feature) is None:
             missing.append(feature)
 
     return missing
-
-
 def interpret_answers(answers):
 
     if not answers:
@@ -495,23 +445,21 @@ USER ANSWER:
 """
 
     prompt = f"""
-You are SagiAI's structured information extraction system.
+Read the user's answers and extract the values needed
+for the prediction model.
 
-Interpret the user's answers by meaning.
+Interpret each answer in context rather than looking
+for specific words. If an answer does not provide enough
+information to determine the value, return null.
 
-Do NOT rely on exact keywords.
+Use 1 or 0 for binary features and convert durations
+into the units specified by each feature.
 
-Do NOT guess.
-
-Return null when an answer does not provide the requested information.
-
-The answers are:
+The user's answers are:
 
 {answer_text}
 
-Return ONLY valid JSON.
-
-Use this structure:
+Return the results as JSON using the following format:
 
 {{
     "communication_frequency": null,
@@ -525,7 +473,6 @@ Use this structure:
     "days_without_contact": null
 }}
 """
-
     response = requests.post(
         OLLAMA_URL,
         json={
@@ -553,79 +500,24 @@ Use this structure:
         data["message"]["content"]
     )
 
-
 def run_prediction(features):
 
-    prediction_result = predict_contact(
+    prediction_result = predict_contact(**features)
 
-        communication_frequency=features[
-            "communication_frequency"
-        ],
-
-        usual_response_time_hours=features[
-            "usual_response_time_hours"
-        ],
-
-        conflict_withdrawal=features[
-            "conflict_withdrawal"
-        ],
-
-        previous_return=features[
-            "previous_return"
-        ],
-
-        initiates_contact=features[
-            "initiates_contact"
-        ],
-
-        social_media_monitoring=features[
-            "social_media_monitoring"
-        ],
-
-        relationship_length_months=features[
-            "relationship_length_months"
-        ],
-
-        previous_breakups=features[
-            "previous_breakups"
-        ],
-
-        days_without_contact=features[
-            "days_without_contact"
-        ]
-    )
-
-    # Convert sklearn probability from:
-    # 0.0 - 1.0
-    #
-    # into:
-    # 0 - 100
-    #
-    # while preserving the original value too.
-
-    probability = prediction_result.get(
-        "probability",
-        0
-    )
+    probability = prediction_result["probability"]
 
     prediction_result["probability_percent"] = round(
-        float(probability) * 100,
-        1
+        probability * 100, 1
     )
 
-    # Human-readable result
+    if probability > 0.5:
+        prediction_result["result"] = "More likely to contact again"
 
-    if prediction_result.get("prediction") == 1:
-
-        prediction_result["result"] = (
-            "More likely to contact again"
-        )
+    elif probability < 0.5:
+        prediction_result["result"] = "Less likely to contact again"
 
     else:
-
-        prediction_result["result"] = (
-            "Less likely to contact again"
-        )
+        prediction_result["result"] = "Equally likely"
 
     return prediction_result
 
@@ -681,7 +573,7 @@ def advice():
                     "feature": feature,
 
                     "question":
-                        FEATURE_QUESTIONS[feature]
+                       feature_questions[feature]
 
                 })
 
@@ -699,10 +591,6 @@ def advice():
                     questions
 
             })
-
-
-      
-
         prediction = run_prediction(
             features
         )
@@ -793,10 +681,6 @@ def answer():
             answers
         )
 
-        # ---------------------------------------------
-        # 3. MERGE
-        # ---------------------------------------------
-
         combined_features = dict(
             story_features
         )
@@ -826,7 +710,7 @@ def answer():
                     "feature": feature,
 
                     "question":
-                        FEATURE_QUESTIONS[feature]
+                        feature_questions[feature]
 
                 })
 

@@ -1,15 +1,11 @@
 import pandas as pd
 from sklearn.tree import DecisionTreeClassifier
+from pathlib import Path
 
-
-# Load your dataset
 data = pd.read_csv(
-    r"C:\Users\Partofix.com\Desktop\New folder\relationship_cases.csv"
-    
+    Path(__file__).parent / "relationship_cases.csv"
 )
 
-
-# The 9 features the model will learn from
 features = [
     "communication_frequency",
     "usual_response_time_hours",
@@ -22,26 +18,17 @@ features = [
     "days_without_contact"
 ]
 
-
-# Input data
 X = data[features]
-
-# What we want to predict
 y = data["contacted_again"]
 
-
-# Create the Decision Tree
 model = DecisionTreeClassifier(
     max_depth=3,
     random_state=42
 )
 
-
-# Train the model on your cases
 model.fit(X, y)
 
 
-# Function Flask will use
 def predict_contact(
     communication_frequency,
     usual_response_time_hours,
@@ -66,16 +53,10 @@ def predict_contact(
         "days_without_contact": days_without_contact
     }])
 
-
-    # Predict 0 or 1
     prediction = model.predict(input_data)[0]
-
-
-    # Probability of each outcome
     probabilities = model.predict_proba(input_data)[0]
-
 
     return {
         "prediction": int(prediction),
-        "probability": float(max(probabilities))
+        "probability": float(probabilities[1])
     }

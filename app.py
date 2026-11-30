@@ -314,7 +314,7 @@ Here is the user's story:
                 "temperature": 0
             }
         },
-        timeout=180
+        timeout=600
     )
 
     response.raise_for_status()
@@ -407,7 +407,7 @@ Here is the user's story:
                 "temperature": 0
             }
         },
-        timeout=180
+        timeout=600
     )
 
     response.raise_for_status()
@@ -522,7 +522,7 @@ Return the results as JSON using the following format:
                 "temperature": 0
             }
         },
-        timeout=180
+        timeout=600
     )
 
     response.raise_for_status()

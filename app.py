@@ -452,8 +452,41 @@ Interpret each answer in context rather than looking
 for specific words. If an answer does not provide enough
 information to determine the value, return null.
 
-Use 1 or 0 for binary features and convert durations
-into the units specified by each feature.
+Use the following feature definitions:
+
+communication_frequency:
+1 if they communicated frequently, 0 if they rarely communicated.
+
+usual_response_time_hours:
+How long the other person usually took to respond, in hours.
+
+conflict_withdrawal:
+1 if the other person used to avoid communication
+during arguments, 0 if they usually discussed the problem.
+
+previous_return:
+1 if the other person previously reached out after a breakup
+or a period of no contact, 0 if they did not.
+
+initiates_contact:
+1 if the other person usually reached out first after periods
+of no contact, 0 if the user usually reached out first.
+
+social_media_monitoring:
+1 if the other person continued checking the user's social
+media, 0 if the story indicates that they did not.
+
+relationship_length_months:
+How many months the relationship lasted.
+
+previous_breakups:
+The number of breakups before the most recent one.
+Do not include the current breakup.
+
+days_without_contact:
+The number of days since they last talked.
+
+Only extract values for the features the user answered.
 
 The user's answers are:
 
@@ -685,9 +718,14 @@ def answer():
             story_features
         )
 
+        previous_features = data.get("features", {})
+        for key in required_features:
+            if previous_features.get(key) is not None:
+                combined_features[key] = previous_features[key]
+
         for key, value in answer_features.items():
 
-            if value is not None:
+            if key in required_features and value is not None:
 
                 combined_features[key] = value
 

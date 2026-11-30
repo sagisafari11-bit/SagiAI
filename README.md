@@ -39,7 +39,7 @@ The user's answers are then interpreted and converted into numerical values for 
 
 I implemented a decision tree classifier using Scikit-learn to explore whether behavioural information could be used to predict future contact following a period of separation.
 
-The model is trained on relationship cases using nine input features. It returns a predicted outcome alongside the estimated probability of future contact.
+The model is trained on a small dataset of 25 relationship cases, combining real experiences with synthetic cases to introduce more variation in behavioural patterns and outcomes. It uses nine input features and returns a predicted outcome alongside the model's estimated probability of future contact.
 
 I wanted to explore how a large language model could handle unstructured human experiences while a separate machine learning model performed the numerical prediction.
 
